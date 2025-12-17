@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>TesisPro Ecuador · Cotizador móvil</title>
+  <style>
+    :root{
+      --azul:#051e37; --oro:#d0a554; --arena:#e2d2ab; --bg:#f6f8fb; --text:#0c1730;
+      --card:#ffffff; --muted:#6c7a92; --ok:#1a936f; --danger:#b00020;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky;top:0;z-index:10;
+      background:linear-gradient(90deg,var(--azul),#08325b);
+      color:#fff;
+      padding:14px 16px;
+      display:flex;align-items:center;gap:12px;
+      box-shadow:0 4px 18px rgba(0,0,0,.12);
+    }
+    header .logo{
+      width:36px;height:36px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--oro),#ffdf98);
+      display:grid;place-items:center;
+      color:var(--azul);font-weight:800;
+    }
+    header h1{font-size:16px;margin:0;line-height:1.1}
+    header small{display:block;color:#d6e4ff;opacity:.9}
+
+    .wrap{padding:14px;max-width:1080px;margin:0 auto}
+    .card{
+      background:var(--card);
+      border-radius:16px;
+      box-shadow:0 10px 30px rgba(5,30,55,.08);
+      padding:14px;
+      transition:transform .25s ease, box-shadow .25s ease, border .25s ease;
+      border:1px solid transparent;
+    }
+    .card:focus-within{
+      transform:translateY(-1px);
+      box-shadow:0 12px 34px rgba(5,30,55,.12);
+      border-color:rgba(208,165,84,.4);
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .col{flex:1 1 240px}
+    .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+
+    .segmented{
+      display:flex;background:#e9eef7;border-radius:12px;padding:4px;
+    }
+    .segmented button{
+      flex:1;border:0;background:transparent;padding:10px;
+      border-radius:10px;font-weight:600;color:var(--azul);
+      cursor:pointer;
+      transition:background .2s ease, transform .15s ease, box-shadow .2s ease;
+    }
+    .segmented button:active{transform:scale(.98)}
+    .segmented button.active{
+      background:#fff;color:var(--azul);
+      box-shadow:0 2px 10px rgba(5,30,55,.15);
+    }
+
+    .levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media(min-width:600px){.levels{grid-template-columns:repeat(4,1fr)}}
+    .chip{
+      background:#e9eef7;border:1.5px solid transparent;color:var(--azul);
+      padding:10px 12px;border-radius:12px;font-weight:700;
+      text-align:center;cursor:pointer;user-select:none;
+      transition:background .2s ease, box-shadow .2s ease, transform .15s ease, border .2s ease;
+    }
+    .chip:active{transform:scale(.98)}
+    .chip.active{
+      background:#fff;border-color:var(--arena);
+      box-shadow:0 4px 16px rgba(226,210,171,.35);
+    }
+
+    .total{
+      display:flex;align-items:baseline;gap:8px;
+      margin:6px 0 12px;flex-wrap:wrap;
+    }
+    .total b{font-size:28px;color:var(--azul)}
+    .badge{
+      font-size:11px;padding:4px 8px;border-radius:999px;
+      background:rgba(208,165,84,.15);color:var(--oro);font-weight:700;
+    }
+
+    table{width:100%;border-collapse:collapse;border-spacing:0}
+    th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #edf1f7}
+    th{
+      font-size:12px;color:var(--muted);
+      text-transform:uppercase;letter-spacing:.04em;
+    }
+    td b{color:var(--azul)}
+
+    .hint{font-size:12px;color:var(--muted)}
+    .cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .btn{
+      appearance:none;border:0;border-radius:12px;
+      padding:12px 14px;font-weight:800;cursor:pointer;
+      transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+      box-shadow:0 3px 10px rgba(0,0,0,.12);
+    }
+    .btn:active{transform:translateY(1px);box-shadow:0 1px 6px rgba(0,0,0,.18)}
+    .btn.primary{background:var(--oro);color:var(--azul)}
+    .btn.ghost{background:#e9eef7;color:var(--azul);box-shadow:none}
+
+    .extras label.ex{
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+      background:#f3f6fc;border:1px solid #e3eaf6;
+      padding:10px;border-radius:10px;margin-bottom:8px;
+    }
+    .extras label.ex span{color:var(--muted);font-weight:700}
+    .extras input[type=checkbox]{transform:scale(1.15)}
+    .extrasNote{font-size:12px;color:var(--muted)}
+
+    footer{padding:20px 14px;color:var(--muted);text-align:center}
+    .ok{color:var(--ok);font-weight:700}
+    .toast{
+      position:fixed;left:50%;transform:translateX(-50%);
+      bottom:18px;background:#0b1f3e;color:#fff;
+      padding:10px 14px;border-radius:10px;
+      box-shadow:0 6px 20px rgba(0,0,0,.2);
+      opacity:0;pointer-events:none;transition:opacity .25s ease;
+      font-size:13px;
+    }
+    .toast.show{opacity:1}
+
+    /* Catálogo adicional */
+    .tariff-groups{margin-top:6px;display:flex;flex-direction:column;gap:10px}
+    .tariff-groups details{
+      border-radius:14px;background:#f5f7fc;
+      border:1px solid #e2e7f3;padding:8px 10px;
+      transition:background .2s ease,border .2s ease,box-shadow .2s ease;
+    }
+    .tariff-groups details[open]{background:#f1f4fd;box-shadow:0 6px 18px rgba(5,30,55,.08)}
+    .tariff-groups summary{
+      list-style:none;cursor:pointer;font-weight:700;color:var(--azul);
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+    }
+    .tariff-groups summary::-webkit-details-marker{display:none}
+    .tag-mini{
+      font-size:11px;border-radius:999px;padding:3px 8px;
+      background:rgba(208,165,84,.15);color:var(--oro);font-weight:600;
+    }
+    .tariff-groups table{margin-top:6px}
+    .tariff-groups td:first-child{width:40%}
+
+    /* Barra de búsqueda (lupa) */
+    .search-bar{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 10px;background:#f5f7fc;
+      border-radius:999px;border:1px solid #dde3f3;
+      margin:6px 0 8px;
+    }
+    .search-bar input{
+      flex:1;border:0;background:transparent;outline:none;
+      font-size:13px;color:var(--text);
+    }
+    .search-bar input::placeholder{color:#9aa4bd}
+    .search-icon{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:20px;height:20px;border-radius:999px;background:#e0e6f5;
+    }
+    .search-icon svg{width:12px;height:12px;stroke:#051e37}
+
+    /* Chips extras seleccionados */
+    .pill-container{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+    .pill{
+      font-size:11px;border-radius:999px;padding:4px 8px;
+      background:#e9eef7;color:var(--azul);border:1px solid #d5deef;
+    }
+
+    /* Atajos rápidos */
+    .quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .quick-btn{
+      flex:1 1 140px;
+      border-radius:12px;border:1px solid #dde3f3;
+      background:#f4f6fc;
+      padding:8px 10px;
+      font-size:12px;
+      text-align:left;
+      cursor:pointer;
+      display:flex;flex-direction:column;gap:3px;
+      transition:background .2s ease, transform .15s ease, box-shadow .2s ease, border .2s ease;
+    }
+    .quick-btn span{font-weight:700;color:var(--azul);font-size:12px}
+    .quick-btn small{color:var(--muted);font-size:11px}
+    .quick-btn:active{transform:scale(.98)}
+    .quick-btn:hover{
+      background:#fff;
+      box-shadow:0 4px 16px rgba(5,30,55,.09);
+      border-color:rgba(208,165,84,.6);
+    }
+
+    /* Layout responsive para sección principal */
+    @media(min-width:900px){
+      .grid-main{
+        display:grid;
+        grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+        gap:12px;
+        align-items:flex-start;
+      }
+    }
+
+    @media(max-width:420px){
+      .wrap{padding:10px}
+      .card{padding:12px}
+      th,td{padding:9px 6px}
+      .btn{padding:11px 12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">TP</div>
+    <div>
+      <h1>TesisPro Ecuador <small>Cotizador y catálogo profesional</small></h1>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+    <!-- ATAJOS RÁPIDOS -->
+    <div class="card" id="presetsCard" tabindex="-1">
+      <div class="label">Atajos rápidos</div>
+      <p class="hint" style="margin-top:0">
+        Un clic para cargar escenarios frecuentes y ver cuánto deberías cobrar.
+      </p>
+      <div class="quick-row">
+        <button class="quick-btn" data-preset="grado">
+          <span>Tesis de grado estándar</span>
+          <small>Pregrado · Ecuador · sin extras</small>
+        </button>
+        <button class="quick-btn" data-preset="maestria">
+          <span>Maestría + artículo</span>
+          <small>Posgrado · Ecuador · incluye versión publicable</small>
+        </button>
+        <button class="quick-btn" data-preset="doctorado">
+          <span>Doctorado internacional intensivo</span>
+          <small>Doctorado · Internacional · campo + artículo</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="grid-left">
+        <!-- CONTROLES PRINCIPALES -->
+        <div class="card" id="controls" tabindex="-1">
+          <div class="row">
+            <div class="col">
+              <div class="label">Mercado</div>
+              <div class="segmented" role="tablist" aria-label="Mercado">
+                <button class="active" data-market="ec" aria-selected="true">Ecuador</button>
+                <button data-market="intl" aria-selected="false">Internacional (solo Posgrado/Doctorado +10%)</button>
+              </div>
+            </div>
+            <div class="col">
+              <div class="label">Nivel</div>
+              <div class="levels" role="listbox" aria-label="Nivel académico">
+                <div class="chip active" data-level="tecnico" role="option" aria-selected="true">Tecnológica / Técnico</div>
+                <div class="chip" data-level="pregrado" role="option" aria-selected="false">Pregrado</div>
+                <div class="chip" data-level="posgrado" role="option" aria-selected="false">Posgrado</div>
+                <div class="chip" data-level="doctorado" role="option" aria-selected="false">Doctorado</div>
+              </div>
+            </div>
+          </div>
+          <p class="hint">Consejo: para <b>Ingeniería</b> con prototipo/simulación o ensayos adicionales, añade un suplemento sugerido de <b>+10–15%</b> sobre Pregrado.</p>
+        </div>
+
+        <!-- OPCIONES Y RECARGOS -->
+        <div class="card" id="extrasCard" tabindex="-1">
+          <h3 style="margin:6px 0 10px">Opciones (recargos)</h3>
+          <div class="row">
+            <div class="col">
+              <div class="label">Selecciona extras a aplicar</div>
+              <div class="extras">
+                <label class="ex"><input type="checkbox" data-extra="campo"/> Trabajo de campo / Estadística avanzada <span>(+20%)</span></label>
+                <label class="ex"><input type="checkbox" data-extra="prototipo"/> Prototipo / Simulación / Laboratorio <span>(+15%)</span></label>
+                <label class="ex"><input type="checkbox" data-extra="idioma"/> Redacción en idioma alterno <span>(+10%)</span></label>
+                <label class="ex"><input type="checkbox" data-extra="articulo"/> Versión de artículo publicable <span>(+15%)</span></label>
+                <label class="ex"><input type="checkbox" data-extra="express"/> Entrega exprés <span>(+20%)</span></label>
+              </div>
+            </div>
+            <div class="col">
+              <div class="label">Extra personalizado (%)</div>
+              <input id="customExtra" type="number" min="0" max="100" step="1" placeholder="0" style="width:100%;padding:10px;border:1px solid #dfe6f3;border-radius:10px" />
+              <p class="hint" style="margin-top:6px">Usa este campo para un ajuste específico (software, tamaño de muestra, complejidad, etc.).</p>
+            </div>
+          </div>
+          <p class="hint">El ajuste <b>Internacional</b> (+10%) se aplica únicamente a <b>Posgrado</b> y <b>Doctorado</b>. Los recargos de esta sección se calculan sobre el <b>subtotal</b>.</p>
+        </div>
+
+        <!-- NOTAS -->
+        <div class="card" tabindex="-1">
+          <h3 style="margin:6px 0 10px">Notas y políticas generales</h3>
+          <ul class="hint">
+            <li>Correcciones: incluidas según nivel (indicadas en cada capítulo o prorrateadas).</li>
+            <li>Extras: trabajo de campo, estadística avanzada (SPSS/R), prototipo/simulación, idioma alterno, publicación de artículo: <b>+10–40%</b> según alcance.</li>
+            <li>Plazos exprés: recargo <b>+15–30%</b>.</li>
+            <li>Internacional: <b>+10%</b> solo Posgrado/Doctorado (antes de extras). Idioma alterno: usar el extra específico.</li>
+            <li>Forma de pago sugerida: <b>40% / 40% / 20%</b> (inicio, entrega borrador, aceptación/envío).</li>
+          </ul>
+          <p class="ok">Tu éxito académico, nuestra misión.</p>
+        </div>
+      </div>
+
+      <!-- RESUMEN (columna derecha, siempre visible en pantallas grandes) -->
+      <div class="grid-right">
+        <div class="card" id="summary" tabindex="-1">
+          <div class="total">
+            <span class="badge" id="badgeMarket">Ecuador</span>
+            <div style="flex:1"></div>
+            <div>
+              <div class="extrasNote">Subtotal (sin extras): <b id="subTotal">$ 0.00</b></div>
+              <div class="extrasNote">Extras aplicados: <b id="extrasAmt">$ 0.00</b></div>
+              <div class="extrasNote">Extras totales: <b id="extrasPercent">0 %</b></div>
+              <div class="extrasNote">Plan sugerido 3 cuotas: <b id="installments">$ 0.00</b></div>
+              <div style="margin-top:4px"><span>Total con extras</span> <b id="grandTotal">$ 0.00</b></div>
+            </div>
+          </div>
+
+          <div class="pill-container" id="extrasPills"></div>
+
+          <table aria-describedby="grandTotal" style="margin-top:6px">
+            <thead>
+              <tr>
+                <th>Apartado</th>
+                <th>%</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="hint">Los porcentajes siguen guías típicas (ESPOCH, UCE, EPN, UPS; UNIR/UISEK) y se prorratean al subtotal elegido. Informe antiplagio y diapositivas se muestran cuando aplican.</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="cta">
+            <button class="btn primary" id="btnCopy">Copiar desglose</button>
+            <button class="btn ghost" id="btnPrint">Imprimir / Guardar PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NUEVO: CATÁLOGO COMPLETO DE TARIFAS -->
+    <div class="card" tabindex="-1" id="catalogo">
+      <h3 style="margin:6px 0 4px">Catálogo completo de servicios y tarifas · TesisPro_Ecu</h3>
+      <p class="hint">Valores en USD para el mercado ecuatoriano. Estos montos son de referencia y pueden ajustarse según complejidad, plazo y volumen.</p>
+
+      <!-- Barra de búsqueda con lupa -->
+      <div class="search-bar">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="6.5" stroke-width="1.8"></circle>
+            <line x1="15.5" y1="15.5" x2="20" y2="20" stroke-width="1.8" stroke-linecap="round"></line>
+          </svg>
+        </span>
+        <input id="searchTariffs" type="search" placeholder="Buscar servicio (ej. artículo, APA, rúbricas, estadística...)" />
+      </div>
+      <p id="noResults" class="hint" style="display:none">No se encontraron servicios con ese término. Prueba con otra palabra.</p>
+
+      <div class="tariff-groups">
+        <!-- 1. Artículos científicos -->
+        <details open>
+          <summary>1. Artículos científicos y paquetes <span class="tag-mini">Artículos</span></summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Paquete / Servicio</th>
+                <th>Detalle</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Paquete Básico</b></td>
+                <td>Adaptación tesis a artículo, español, formato listo.</td>
+                <td>
+                  Grado: <b>US$ 225</b><br>
+                  Postgrado: <b>US$ 275</b>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Paquete Intermedio</b></td>
+                <td>Adaptación + selección de revista + envío y seguimiento.</td>
+                <td>
+                  Grado: <b>US$ 500</b><br>
+                  Postgrado: <b>$550</b>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Artículo científico desde 0</b></td>
+                <td>Redacción completa del artículo.</td>
+                <td><b>$350</b></td>
+              </tr>
+              <tr>
+                <td><b>Traducción al inglés</b></td>
+                <td>Versión completa del artículo.</td>
+                <td><b>US$ 200</b></td>
+              </tr>
+              <tr>
+                <td><b>Diagramación/tablas/fotos</b></td>
+                <td>Preparación gráfica profesional del artículo.</td>
+                <td><b>US$ 150</b></td>
+              </tr>
+              <tr>
+                <td><b>Urgencia (&lt; 4 semanas)</b></td>
+                <td>Recargo sobre el valor del servicio contratado.</td>
+                <td><b>+25%</b></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="hint" style="margin-top:4px">Forma de pago sugerida en artículos: 40% al inicio · 40% al entregar borrador · 20% al envío/aceptación.</p>
+        </details>
+
+        <!-- 2. Formato, proyectos y presentaciones -->
+        <details>
+          <summary>2. Formato, proyectos y presentaciones <span class="tag-mini">Tesis / Proyecto</span></summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio</th>
+                <th>Detalle</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Norma APA 7ma edición</b></td>
+                <td>Aplicación completa de normas APA 7 a un documento.</td>
+                <td><b>$100</b></td>
+              </tr>
+              <tr>
+                <td><b>Anteproyecto</b></td>
+                <td>Documento base de investigación (planteamiento, objetivos, marco, metodología).</td>
+                <td><b>$80</b></td>
+              </tr>
+              <tr>
+                <td><b>Proyecto de investigación</b></td>
+                <td>Desarrollo de proyecto completo según lineamientos.</td>
+                <td><b>$100</b></td>
+              </tr>
+              <tr>
+                <td><b>Diapositivas</b></td>
+                <td>Presentación PowerPoint para defensa (diseño profesional).</td>
+                <td><b>$40</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+
+        <!-- 3. Trabajos académicos -->
+        <details>
+          <summary>3. Trabajos académicos cortos <span class="tag-mini">Universitario</span></summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo de trabajo</th>
+                <th>Detalle</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Trabajos académicos</b></td>
+                <td>Desarrollo de tareas, pequeñas actividades, etc.</td>
+                <td><b>$15</b></td>
+              </tr>
+              <tr>
+                <td><b>Ensayos</b></td>
+                <td>Ensayo académico con citas básicas.</td>
+                <td><b>$15</b></td>
+              </tr>
+              <tr>
+                <td><b>Monografías</b></td>
+                <td>Monografía corta según tema solicitado.</td>
+                <td><b>$15</b></td>
+              </tr>
+              <tr>
+                <td><b>Consultas</b></td>
+                <td>Respuesta desarrollada a una consulta académica.</td>
+                <td><b>$15</b></td>
+              </tr>
+              <tr>
+                <td><b>Talleres</b></td>
+                <td>Resolución de talleres/guías.</td>
+                <td><b>$15</b></td>
+              </tr>
+              <tr>
+                <td><b>Infografía</b></td>
+                <td>Diseño de infografía académica.</td>
+                <td><b>$15</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+
+        <!-- 4. Corrección de tesis -->
+        <details>
+          <summary>4. Corrección de tesis ya elaborada <span class="tag-mini">Corrección</span></summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Nivel</th>
+                <th>Incluye</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Grado</b></td>
+                <td>Redacción, coherencia, formato APA/ISO, ortografía.</td>
+                <td><b>$100</b></td>
+              </tr>
+              <tr>
+                <td><b>Postgrado</b></td>
+                <td>Mismas correcciones ajustadas a nivel de maestría.</td>
+                <td><b>$150</b></td>
+              </tr>
+              <tr>
+                <td><b>Doctorado</b></td>
+                <td>Corrección de tesis doctoral con estándares avanzados.</td>
+                <td><b>$200</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+
+        <!-- 5. Traducción y resúmenes -->
+        <details>
+          <summary>5. Traducción y revisión bilingüe <span class="tag-mini">Idiomas</span></summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio</th>
+                <th>Detalle</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Traducción profesional</b></td>
+                <td>Traducción español ↔ inglés de artículo o documento.</td>
+                <td><b>$200</b></td>
+              </tr>
+              <tr>
+                <td><b>Revisión bilingüe de resumen</b></td>
+                <td>Revisión y ajuste de abstract en ambos idiomas.</td>
+                <td><b>$20</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+
+        <!-- 6. Asesorías -->
+        <details>
+          <summary>6. Asesorías y acompañamiento <span class="tag-mini">Asesoría</span></summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio</th>
+                <th>Detalle</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Asesoría por hora</b></td>
+                <td>Académica, metodología, corrección, defensa.</td>
+                <td><b>$10 por hora</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+
+        <!-- 7. Estadística -->
+        <details>
+          <summary>7. Estadística y análisis de datos <span class="tag-mini">Datos</span></summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio</th>
+                <th>Detalle</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Tabulación de encuestas – Grado</b></td>
+                <td>Excel, SPSS, Jamovi.</td>
+                <td><b>$50</b></td>
+              </tr>
+              <tr>
+                <td><b>Tabulación de encuestas – Maestría</b></td>
+                <td>Excel, SPSS, Jamovi.</td>
+                <td><b>$70</b></td>
+              </tr>
+              <tr>
+                <td><b>Análisis estadístico completo – Grado</b></td>
+                <td>Correlaciones, regresiones, gráficos.</td>
+                <td><b>$100</b></td>
+              </tr>
+              <tr>
+                <td><b>Análisis estadístico completo – Maestría</b></td>
+                <td>Modelos y análisis avanzados según requerimiento.</td>
+                <td><b>$200</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+
+        <!-- 8. Servicios para profesores -->
+        <details>
+          <summary>8. Servicios para profesores / universidades <span class="tag-mini">Docente</span></summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio</th>
+                <th>Detalle</th>
+                <th>Valor (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Rúbricas, matrices, instrumentos de evaluación</b></td>
+                <td>Diseño de instrumentos acorde a criterios institucionales.</td>
+                <td><b>$15</b></td>
+              </tr>
+              <tr>
+                <td><b>Diseño de sílabo o microcurricular</b></td>
+                <td>Planificación por resultados de aprendizaje.</td>
+                <td><b>$30</b></td>
+              </tr>
+              <tr>
+                <td><b>Planes de clase completos</b></td>
+                <td>Por semana o unidad didáctica.</td>
+                <td><b>$20</b></td>
+              </tr>
+              <tr>
+                <td><b>Revisión de portafolios docentes</b></td>
+                <td>Revisión estructural y de evidencias.</td>
+                <td><b>$30</b></td>
+              </tr>
+              <tr>
+                <td><b>Elaboración de guías didácticas</b></td>
+                <td>Guías para estudiantes según nivel.</td>
+                <td><b>$15</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <footer>© <span id="year"></span> TesisPro Ecuador · Paleta: #051e37 · #d0a554 · #e2d2ab</footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const money = n => n.toLocaleString('es-EC',{style:'currency',currency:'USD'});
+
+    const PERC = {
+      tecnico: [
+        ['Planteamiento e introducción',12],
+        ['Marco teórico',22],
+        ['Metodología',20],
+        ['Resultados y discusión',18],
+        ['Conclusiones y recomendaciones',8],
+        ['Referencias y formato',5],
+        ['Instrumentos y anexos',5],
+        ['Diapositivas / Defensa',4],
+        ['Informe antiplagio',3],
+        ['Correcciones',3],
+      ],
+      pregrado: [
+        ['Planteamiento e introducción',10],
+        ['Marco teórico',25],
+        ['Metodología',20],
+        ['Resultados y discusión',20],
+        ['Conclusiones y recomendaciones',8],
+        ['Referencias y formato',5],
+        ['Instrumentos y anexos',4],
+        ['Diapositivas / Defensa',4],
+        ['Informe antiplagio',2],
+        ['Correcciones',2],
+      ],
+      posgrado: [
+        ['Planteamiento e introducción',8],
+        ['Marco teórico (estado del arte)',28],
+        ['Metodología avanzada',25],
+        ['Resultados y discusión',22],
+        ['Conclusiones y recomendaciones',7],
+        ['Referencias y formato',4],
+        ['Instrumentos y anexos',3],
+        ['Diapositivas / Defensa',2],
+        ['Informe antiplagio',1],
+        ['Correcciones (prorrateadas)',0],
+      ],
+      doctorado: [
+        ['Planteamiento e introducción',8],
+        ['Marco teórico (revisión profunda)',25],
+        ['Metodología robusta',30],
+        ['Resultados y discusión (aporte)',25],
+        ['Conclusiones y recomendaciones',6],
+        ['Referencias y formato',3],
+        ['Instrumentos y anexos',2],
+        ['Diapositivas / Defensa',1],
+        ['Informe antiplagio',0],
+        ['Correcciones (prorrateadas)',0],
+      ],
+    };
+
+    const BASES_EC = {
+      tecnico: 350,
+      pregrado: 450,
+      posgrado: 600,
+      doctorado: 900,
+    };
+
+    const INTL_ADJ = 1.10; // +10% solo posgrado/doctorado
+    const EXTRAS = {campo:20, prototipo:15, idioma:10, articulo:15, express:20};
+
+    const els = {
+      marketButtons: Array.from(document.querySelectorAll('.segmented button')),
+      chips: Array.from(document.querySelectorAll('.chip')),
+      rows: document.getElementById('rows'),
+      total: document.getElementById('grandTotal'),
+      badge: document.getElementById('badgeMarket'),
+      btnCopy: document.getElementById('btnCopy'),
+      subTotal: document.getElementById('subTotal'),
+      extrasAmt: document.getElementById('extrasAmt'),
+      extrasPercent: document.getElementById('extrasPercent'),
+      installments: document.getElementById('installments'),
+      extraChecks: Array.from(document.querySelectorAll('#extrasCard input[type=checkbox]')),
+      customExtra: document.getElementById('customExtra'),
+      toast: document.getElementById('toast'),
+      year: document.getElementById('year'),
+      btnPrint: document.getElementById('btnPrint'),
+      searchInput: document.getElementById('searchTariffs'),
+      noResults: document.getElementById('noResults'),
+      extrasPills: document.getElementById('extrasPills'),
+      presetButtons: Array.from(document.querySelectorAll('.quick-btn')),
+    };
+
+    let state = {
+      market:'ec',
+      level:'tecnico',
+      extras:{campo:false, prototipo:false, idioma:false, articulo:false, express:false, custom:0},
+      search:''
+    };
+
+    // Cargar estado desde localStorage si existe
+    (function loadState(){
+      try{
+        const raw = localStorage.getItem('tesispro_state');
+        if(!raw) return;
+        const saved = JSON.parse(raw);
+        if(saved && saved.market && saved.level && saved.extras){
+          state.market = saved.market;
+          state.level = saved.level;
+          state.extras = Object.assign({campo:false,prototipo:false,idioma:false,articulo:false,express:false,custom:0}, saved.extras);
+          if(typeof saved.search === 'string') state.search = saved.search;
+        }
+      }catch(e){}
+    })();
+
+    function saveState(){
+      try{
+        localStorage.setItem('tesispro_state', JSON.stringify(state));
+      }catch(e){}
+    }
+
+    function computeSubtotal(level){
+      const base = BASES_EC[level];
+      let t = base;
+      if(state.market==='intl' && (level==='posgrado' || level==='doctorado')) t = Math.round(base*INTL_ADJ);
+      return t;
+    }
+
+    function extrasPercent(){
+      let p = 0;
+      for(const k of Object.keys(EXTRAS)) if(state.extras[k]) p += EXTRAS[k];
+      const custom = Number(state.extras.custom)||0;
+      return p + Math.max(0, custom);
+    }
+
+    function renderExtrasPills(){
+      const pillNames = [];
+      const map = {
+        campo:'Trabajo de campo / Estadística (+20%)',
+        prototipo:'Prototipo / Simulación (+15%)',
+        idioma:'Idioma alterno (+10%)',
+        articulo:'Artículo publicable (+15%)',
+        express:'Entrega exprés (+20%)'
+      };
+      Object.keys(EXTRAS).forEach(k=>{
+        if(state.extras[k]) pillNames.push(map[k]);
+      });
+      if((Number(state.extras.custom)||0)>0){
+        pillNames.push(`Extra personalizado (+${Number(state.extras.custom)}%)`);
+      }
+      els.extrasPills.innerHTML = '';
+      if(!pillNames.length){
+        els.extrasPills.innerHTML = '<span class="hint">Sin extras seleccionados. Usa los recargos cuando el caso realmente lo justifique.</span>';
+        return;
+      }
+      pillNames.forEach(txt=>{
+        const span = document.createElement('span');
+        span.className = 'pill';
+        span.textContent = txt;
+        els.extrasPills.appendChild(span);
+      });
+    }
+
+    function render(){
+      const subtotal = computeSubtotal(state.level);
+      const pExtras = extrasPercent();
+      const extrasAmount = subtotal * pExtras / 100;
+      const total = subtotal + extrasAmount;
+
+      els.subTotal.textContent = money(subtotal);
+      els.extrasAmt.textContent = money(extrasAmount);
+      els.total.textContent = money(total);
+      els.badge.textContent = state.market==='ec' ? 'Ecuador' : 'Internacional';
+      els.extrasPercent.textContent = `${pExtras.toFixed(0)} %`;
+      const cuota = total / 3;
+      els.installments.textContent = money(cuota);
+
+      const percList = PERC[state.level];
+      els.rows.innerHTML = '';
+      percList.forEach(([name,p])=>{
+        const val = (subtotal * p / 100);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><b>${name}</b></td><td>${p}%</td><td>${money(val)}</td>`;
+        els.rows.appendChild(tr);
+      });
+
+      renderExtrasPills();
+      saveState();
+    }
+
+    function toast(msg){
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      setTimeout(()=>els.toast.classList.remove('show'), 2000);
+    }
+
+    function safeCopy(text){
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(()=>toast('Desglose copiado ✅')).catch(()=>fallbackCopy(text));
+      }else{
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text){
+      const ta=document.createElement('textarea');
+      ta.value=text;
+      ta.style.position='fixed';
+      ta.style.opacity='0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{
+        document.execCommand('copy');
+        toast('Desglose copiado ✅');
+      }catch{
+        toast('No se pudo copiar');
+      }finally{
+        ta.remove();
+      }
+    }
+
+    function breakdownText(){
+      const subtotal = computeSubtotal(state.level);
+      const pExtras = extrasPercent();
+      const extrasAmount = subtotal * pExtras / 100;
+      const total = subtotal + extrasAmount;
+      const marketTxt = (state.market==='ec'?'Ecuador':'Internacional');
+      const levelMap = {tecnico:'Tecnológica/Técnico', pregrado:'Pregrado', posgrado:'Posgrado', doctorado:'Doctorado'};
+      const extrasHuman = Object.keys(EXTRAS)
+        .filter(k=>state.extras[k])
+        .map(k=>{
+          const nameMap={campo:'Trabajo de campo/Estadística', prototipo:'Prototipo/Simulación', idioma:'Idioma alterno', articulo:'Artículo publicable', express:'Entrega exprés'};
+          return `+${EXTRAS[k]}% ${nameMap[k]}`;
+        });
+      if((Number(state.extras.custom)||0)>0) extrasHuman.push(`+${Number(state.extras.custom)}% Extra personalizado`);
+
+      const lines = [];
+      lines.push(`TesisPro Ecuador · Cotización`);
+      lines.push(`Mercado: ${marketTxt}`);
+      lines.push(`Nivel: ${levelMap[state.level]}`);
+      lines.push(`Subtotal: ${money(subtotal)}`);
+      lines.push(`Extras (${pExtras}%): ${extrasHuman.length?extrasHuman.join(' | '):'Ninguno'}`);
+      lines.push(`Monto extras: ${money(extrasAmount)}`);
+      lines.push(`TOTAL: ${money(total)}`);
+      lines.push(`Plan sugerido 3 cuotas: ${money(total/3)} (solo referencia)`);
+      lines.push(`— Desglose por apartados —`);
+      PERC[state.level].forEach(([name,p])=>{
+        const val = subtotal*p/100;
+        lines.push(`${name} · ${p}% · ${money(val)}`);
+      });
+      lines.push(`Política: Internacional +10% solo Posgrado/Doctorado. Correcciones incluidas según nivel.`);
+      return lines.join('\n');
+    }
+
+    // Búsqueda en catálogo
+    function applySearch(){
+      const q = els.searchInput.value.trim().toLowerCase();
+      state.search = q;
+      saveState();
+
+      const detailsList = document.querySelectorAll('.tariff-groups details');
+      let anyMatch = false;
+
+      detailsList.forEach(det=>{
+        const rows = det.querySelectorAll('tbody tr');
+        let hasMatch = false;
+
+        rows.forEach(tr=>{
+          const text = tr.textContent.toLowerCase();
+          if(!q || text.includes(q)){
+            tr.style.display = '';
+            hasMatch = true;
+            anyMatch = true;
+          }else{
+            tr.style.display = 'none';
+          }
+        });
+
+        if(q){
+          if(hasMatch){
+            det.style.display = '';
+            det.open = true;
+          }else{
+            det.style.display = 'none';
+          }
+        }else{
+          det.style.display = '';
+        }
+      });
+
+      if(q && !anyMatch){
+        els.noResults.style.display = 'block';
+      }else{
+        els.noResults.style.display = 'none';
+      }
+    }
+
+    // Aplicar preset rápido
+    function applyPreset(id){
+      if(id==='grado'){
+        state.market='ec';
+        state.level='pregrado';
+        Object.keys(EXTRAS).forEach(k=>state.extras[k]=false);
+        state.extras.custom=0;
+      }else if(id==='maestria'){
+        state.market='ec';
+        state.level='posgrado';
+        Object.keys(EXTRAS).forEach(k=>state.extras[k]=false);
+        state.extras.articulo=true;
+        state.extras.custom=0;
+      }else if(id==='doctorado'){
+        state.market='intl';
+        state.level='doctorado';
+        Object.keys(EXTRAS).forEach(k=>state.extras[k]=false);
+        state.extras.campo=true;
+        state.extras.articulo=true;
+        state.extras.custom=0;
+      }
+      // Sin tocar valores ni porcentajes, solo seleccionamos opciones
+      syncUIFromState();
+      render();
+      toast('Preset aplicado ✅');
+      document.getElementById('summary').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    // Sincronizar UI según el estado (para presets y carga inicial)
+    function syncUIFromState(){
+      // mercado
+      els.marketButtons.forEach(b=>{
+        const active = b.dataset.market===state.market;
+        b.classList.toggle('active',active);
+        b.setAttribute('aria-selected',active?'true':'false');
+      });
+      // nivel
+      els.chips.forEach(c=>{
+        const active = c.dataset.level===state.level;
+        c.classList.toggle('active',active);
+        c.setAttribute('aria-selected',active?'true':'false');
+      });
+      // extras
+      els.extraChecks.forEach(cb=>{
+        const key = cb.dataset.extra;
+        cb.checked = !!state.extras[key];
+      });
+      els.customExtra.value = state.extras.custom || '';
+      // search
+      if(typeof state.search==='string'){
+        els.searchInput.value = state.search;
+      }
+    }
+
+    // Listeners: mercado
+    els.marketButtons.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        els.marketButtons.forEach(b=>{b.classList.remove('active'); b.setAttribute('aria-selected','false');});
+        btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+        state.market = btn.dataset.market;
+        render();
+        toast(state.market==='ec'?'Mercado: Ecuador':'Mercado: Internacional');
+      });
+    });
+
+    // Listeners: nivel
+    els.chips.forEach(ch=>{
+      ch.addEventListener('click', ()=>{
+        els.chips.forEach(c=>{c.classList.remove('active'); c.setAttribute('aria-selected','false');});
+        ch.classList.add('active'); ch.setAttribute('aria-selected','true');
+        state.level = ch.dataset.level;
+        render();
+        toast(`Nivel: ${ch.textContent.trim()}`);
+      });
+    });
+
+    // Listeners: extras
+    els.extraChecks.forEach(cb=>{
+      cb.addEventListener('change', ()=>{
+        const key = cb.dataset.extra;
+        state.extras[key] = cb.checked;
+        render();
+      });
+    });
+    els.customExtra.addEventListener('input', ()=>{
+      let v = Number(els.customExtra.value||0);
+      if(isNaN(v)) v=0;
+      v = Math.max(0, Math.min(100, v));
+      state.extras.custom = v;
+      render();
+    });
+
+    // Acciones
+    els.btnCopy.addEventListener('click', ()=>{ safeCopy(breakdownText()); });
+    els.btnPrint.addEventListener('click', ()=>window.print());
+    els.searchInput.addEventListener('input', applySearch);
+    els.presetButtons.forEach(btn=>{
+      btn.addEventListener('click', ()=>applyPreset(btn.dataset.preset));
+    });
+
+    // Init
+    els.year.textContent = new Date().getFullYear();
+    syncUIFromState();
+    render();
+    applySearch(); // aplica búsqueda guardada (si había)
+
+  </script>
+</body>
+</html>
